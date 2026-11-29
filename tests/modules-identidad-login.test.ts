@@ -8,15 +8,15 @@ const dependencies: LoginDependencies = {
   users: {
     findById: async () => null,
     findByRut: async (rut) =>
-      rut === '12.345.678-9'
+      rut === 'TEST-RUT-001'
         ? {
-            id: 'u-1',
+            id: 'user-test-1',
             rut,
             passwordHash: 'hash',
-            names: 'Ana',
-            firstSurname: 'Pérez',
+            names: 'Usuario',
+            firstSurname: 'Prueba',
             secondSurname: null,
-            email: 'ana@example.com',
+            email: 'usuario@example.test',
             phone: null,
             description: null,
             role: 'analista',
@@ -56,12 +56,12 @@ describe('POST /login de identidad', () => {
     const response = await app.request('/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ rut: '12.345.678-9', password: 'correcta' }),
+      body: JSON.stringify({ rut: 'TEST-RUT-001', password: 'correcta' }),
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
       exito: true,
-      mensaje: { accessToken: 'signed-token', user: { id: 'u-1', role: 'analista' } },
+      mensaje: { accessToken: 'signed-token', user: { id: 'user-test-1', role: 'analista' } },
     });
   });
 
@@ -69,7 +69,7 @@ describe('POST /login de identidad', () => {
     const response = await app.request('/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ rut: '12.345.678-9', password: 'incorrecta' }),
+      body: JSON.stringify({ rut: 'TEST-RUT-001', password: 'incorrecta' }),
     });
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ error: { code: 'INVALID_CREDENTIALS' } });
@@ -89,13 +89,13 @@ describe('migración de contraseñas legadas', () => {
   it('convierte una contraseña plana válida en hash después de autenticar', async () => {
     let upgrade: { id: string; hash: string } | undefined;
     const legacyUser = {
-      id: 'u-legacy',
-      rut: '12.345.678-9',
+      id: 'user-legacy-test',
+      rut: 'TEST-RUT-LEGACY',
       passwordHash: 'secreto-legado',
-      names: 'Ana',
-      firstSurname: 'Pérez',
+      names: 'Usuario',
+      firstSurname: 'Legado',
       secondSurname: null,
-      email: 'ana@example.com',
+      email: 'legado@example.test',
       phone: null,
       description: null,
       role: 'analista',
@@ -103,7 +103,7 @@ describe('migración de contraseñas legadas', () => {
       active: true,
       lastSessionAt: null,
     };
-    const result = await login('12.345.678-9', 'secreto-legado', {
+    const result = await login('TEST-RUT-LEGACY', 'secreto-legado', {
       users: {
         findById: async () => null,
         findByRut: async () => legacyUser,
@@ -128,7 +128,7 @@ describe('migración de contraseñas legadas', () => {
 
     expect(result.session.token).toBe('signed-token');
     expect(upgrade).toEqual({
-      id: 'u-legacy',
+      id: 'user-legacy-test',
       hash: 'pbkdf2-sha256$310000$generated$hash',
     });
   });

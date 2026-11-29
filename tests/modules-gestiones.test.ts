@@ -14,7 +14,7 @@ const management: Management = {
   lastReviewedOn: '2026-07-08',
   priority: 'Alta',
   status: 'Ingresado',
-  requesterName: 'Claudio Doñas',
+  requesterName: 'Solicitante de prueba',
 };
 
 function repository(initial: Management[] = [management]): ManagementRepository {
@@ -46,12 +46,12 @@ function app(repo: ManagementRepository) {
     authorize: (request, role) => request.headers.get('x-role') === role,
     authenticate: async () => ({
       id: '1',
-      rut: '1-1',
+      rut: 'RUT-TEST-001',
       passwordHash: '',
-      names: 'Test',
-      firstSurname: 'User',
+      names: 'Usuario',
+      firstSurname: 'De prueba',
       secondSurname: null,
-      email: 'test@example.com',
+      email: 'usuario@example.test',
       phone: null,
       description: null,
       role: 'gestiones',
@@ -74,9 +74,12 @@ function app(repo: ManagementRepository) {
 describe('gestiones', () => {
   it('lista y obtiene gestiones por id_gestion', async () => {
     const router = app(repository());
-    expect((await router.request('/items', { headers: { 'x-role': 'gestiones' } })).status).toBe(
-      200,
-    );
+    const list = await router.request('/items', { headers: { 'x-role': 'gestiones' } });
+    expect(list.status).toBe(200);
+    expect(await list.json()).toMatchObject({
+      exito: true,
+      mensaje: [{ id: '1001', requesterName: 'Solicitante de prueba' }],
+    });
     const response = await router.request('/items/1001', { headers: { 'x-role': 'gestiones' } });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
@@ -98,7 +101,7 @@ describe('gestiones', () => {
         lastReviewedOn: null,
         priority: 'Media',
         status: 'Borrador',
-        requesterName: 'Ana',
+        requesterName: 'Solicitante de prueba',
       }),
     });
     expect(response.status).toBe(201);
@@ -163,7 +166,7 @@ describe('gestiones', () => {
       managementId: '1001',
       parentSpecificManagementId: null,
       managementTypeId: '12',
-      managementTypeName: 'Permiso de obra',
+      managementTypeName: 'Tipo de gestión de prueba',
       level: 2,
       required: true,
       responsibleUserId: '1',

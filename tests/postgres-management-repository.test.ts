@@ -38,11 +38,11 @@ describe('PostgresManagementRepository', () => {
             id: '51',
             managementId: '10',
             managementTypeId: '4',
-            managementTypeName: 'Patente comercial',
+            managementTypeName: 'Tipo de gestión de prueba',
             level: 1,
             required: true,
             responsibleUserId: '1',
-            responsibleName: 'Ana Pérez',
+            responsibleName: 'Responsable de prueba',
             status: 'Pendiente',
             fileUrl: null,
             uploadedAt: '2026-11-26T12:00:00Z',
@@ -136,7 +136,7 @@ describe('PostgresManagementRepository', () => {
           lastReviewedOn: null,
           priority: 'Alta',
           status: 'Borrador',
-          requesterName: 'Ana',
+          requesterName: 'Solicitante de prueba',
         },
       ],
     });
@@ -149,7 +149,7 @@ describe('PostgresManagementRepository', () => {
       lastReviewedOn: null,
       priority: 'Alta',
       status: 'Borrador',
-      requesterName: 'Ana',
+      requesterName: 'Solicitante de prueba',
     });
     expect(result.id).toBe('10');
     expect(query.mock.calls[0]?.[0]).toContain('INSERT INTO gestion');
@@ -170,7 +170,7 @@ describe('PostgresManagementRepository', () => {
         lastReviewedOn: null,
         priority: 'Alta',
         status: 'Borrador',
-        requesterName: 'Ana',
+        requesterName: 'Solicitante de prueba',
       }),
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND', status: 404 });
   });

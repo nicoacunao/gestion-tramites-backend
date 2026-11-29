@@ -84,10 +84,10 @@ describe('repositorios PostgreSQL de catálogos', () => {
         id: '9007199254740993',
         managementId: '1001',
         managementTypeId: '2',
-        managementTypeName: 'Solicitud de permiso',
+        managementTypeName: 'Tipo de gestión de prueba',
         level: 2,
         responsibleUserId: '7',
-        responsibleName: 'Ana Pérez',
+        responsibleName: 'Responsable de prueba',
         status: 'Pendiente',
         fileUrl: null,
         uploadedAt: '2026-11-20T12:00:00.000Z',
@@ -100,7 +100,7 @@ describe('repositorios PostgreSQL de catálogos', () => {
     expect(db.query.mock.calls[0]?.[0]).toContain('id_gestion_especifica::text');
     expect(db.query.mock.calls[0]?.[0]).toContain('WHERE ge.id_gestion = $1::bigint');
     expect(db.query.mock.calls[0]?.[0]).not.toContain('gestion_especifica_antecedente');
-    expect(result[0]?.responsibleName).toBe('Ana Pérez');
+    expect(result[0]?.responsibleName).toBe('Responsable de prueba');
   });
 });
 
@@ -111,10 +111,10 @@ describe('rutas de catálogos separados', () => {
         id: '1',
         managementId: '1001',
         managementTypeId: '2',
-        managementTypeName: 'Solicitud de permiso',
+        managementTypeName: 'Tipo de gestión de prueba',
         level: 2,
         responsibleUserId: '7',
-        responsibleName: 'Ana Pérez',
+        responsibleName: 'Responsable de prueba',
         status: 'Pendiente',
         fileUrl: null,
         uploadedAt: '2026-11-20T12:00:00.000Z',

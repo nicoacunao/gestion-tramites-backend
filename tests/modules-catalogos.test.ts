@@ -7,13 +7,13 @@ import { AppError } from '../src/shared/errors/app-error';
 
 const station: Station = {
   id: '60001',
-  address: 'Huechuraba',
-  commune: 'Huechuraba',
-  legalName: 'Comercial y Servicios Soar Limitada',
-  zoneManager: 'Zona Norte',
-  commercialManager: 'Área Comercial',
-  companyRut: '77.618.579-5',
-  legalRepresentative: 'Ana Pérez',
+  address: 'Dirección de prueba',
+  commune: 'Comuna de prueba',
+  legalName: 'Sociedad ficticia de prueba',
+  zoneManager: 'Jefatura de prueba',
+  commercialManager: 'Área de prueba',
+  companyRut: 'RUT-TEST-01',
+  legalRepresentative: 'Representante de prueba',
   legalRepresentativeRut: null,
   estado: 'No',
 };
@@ -54,6 +54,7 @@ function app(repo: CatalogRepository) {
 }
 
 const auth = { 'x-role': 'indagación' };
+// Los IDs y nombres del catálogo son valores sintéticos de prueba.
 const managementTypes: ManagementType[] = [
   { id: '1', parentId: null, scopeId: null, name: 'Requerido N1', level: 1, required: true },
   { id: '2', parentId: '1', scopeId: null, name: 'Opcional N3', level: 3, required: false },

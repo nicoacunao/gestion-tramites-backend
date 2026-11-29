@@ -6,13 +6,13 @@ import { BitacoraService } from '../src/modules/bitacora/application/service';
 import { AppError } from '../src/shared/errors/app-error';
 
 const entry: LogEntry = {
-  id: '1',
-  managementId: '1001',
-  userId: '1',
-  registeredOn: '2026-11-05',
+  id: '10001',
+  managementId: '20001',
+  userId: '30001',
+  registeredOn: '2026-01-15',
   registeredAt: '10:30:00',
-  title: 'Documento recibido',
-  comment: 'Se recibió el antecedente solicitado.',
+  title: 'Evento de prueba',
+  comment: 'Comentario ficticio para la prueba.',
   type: 'novedad',
 };
 
@@ -26,7 +26,7 @@ function repository(initial: LogEntry[] = [entry]): LogRepository {
       const created = {
         ...value,
         id: String(entries.length + 1),
-        registeredOn: value.registeredOn ?? '2026-11-05',
+        registeredOn: value.registeredOn ?? '2026-01-15',
         registeredAt: value.registeredAt ?? '10:30:00',
       };
       entries.push(created);
@@ -61,8 +61,8 @@ describe('bitácora', () => {
     const service = new BitacoraService(repo, () => new Date('2026-07-15T15:30:45.000Z'));
 
     await service.create({
-      managementId: '1001',
-      userId: '1',
+      managementId: '20001',
+      userId: '30001',
       title: 'Ingreso',
       comment: 'Se registró la gestión.',
       type: 'inicio',
@@ -73,23 +73,28 @@ describe('bitácora', () => {
 
   it('lista y obtiene entradas por id_gestion e id_entrada_bitacora', async () => {
     const router = app(repository());
-    expect((await router.request('/items?managementId=1001')).status).toBe(200);
-    const detail = await router.request('/items/1');
+    const list = await router.request('/items?managementId=20001');
+    expect(list.status).toBe(200);
+    expect(await list.json()).toMatchObject({
+      exito: true,
+      mensaje: [{ id: '10001', managementId: '20001' }],
+    });
+    const detail = await router.request('/items/10001');
     expect(detail.status).toBe(200);
     expect(await detail.json()).toMatchObject({
       exito: true,
-      mensaje: { id: '1', managementId: '1001' },
+      mensaje: { id: '10001', managementId: '20001' },
     });
   });
 
-  it('crea una entrada y conserva la validación de tipos', async () => {
+  it('acepta una entrada con un tipo permitido', async () => {
     const response = await app(repository([])).request('/items', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        managementId: '1001',
-        userId: '1',
-        registeredOn: '2026-11-05',
+        managementId: '20001',
+        userId: '30001',
+        registeredOn: '2026-01-15',
         registeredAt: '10:30:00',
         title: 'Ingreso',
         comment: 'Se registró la gestión.',
@@ -108,8 +113,8 @@ describe('bitácora', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        managementId: '1001',
-        userId: '1',
+        managementId: '20001',
+        userId: '30001',
         title: 'Ingreso',
         comment: 'Texto',
         type: 'otro',

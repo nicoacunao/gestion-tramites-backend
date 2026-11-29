@@ -28,9 +28,9 @@ describe('parseStationImport', () => {
       workbookFile([
         [
           '60001',
-          'Comercial Soar Limitada',
-          'Pedro Fontova 6789',
-          'Huechuraba',
+          'Sociedad ficticia de prueba',
+          'Dirección de prueba 1',
+          'Comuna de prueba',
           '',
           '',
           '',
@@ -50,9 +50,9 @@ describe('parseStationImport', () => {
       workbookFile([
         [
           '60000',
-          'Comercial Válida Limitada',
-          'Pedro Fontova 100',
-          'Huechuraba',
+          'Sociedad válida de prueba',
+          'Dirección de prueba 2',
+          'Comuna de prueba',
           '',
           '',
           '',
@@ -62,8 +62,8 @@ describe('parseStationImport', () => {
         ],
         [
           '40525',
-          'Sandro Schiappacasse S.A.',
-          'Carr.Panam Norte Km.455',
+          'Sociedad incompleta de prueba',
+          'Dirección de prueba 3',
           '',
           '',
           '',
@@ -82,12 +82,12 @@ describe('parseStationImport', () => {
   });
 
   it('accepts CSV files with the same header contract', async () => {
-    const csv = `${headers.join(',')}\n60003,Servicios Focacci,Av. Gabriela 3950,Puente Alto,,,,,,NO\n`;
+    const csv = `${headers.join(',')}\n60003,Sociedad CSV de prueba,Dirección de prueba,Comuna de prueba,,,,,,NO\n`;
     const stations = await parseStationImport(new File([csv], 'stations.csv'));
 
     expect(stations.stations[0]).toMatchObject({
       id: '60003',
-      commune: 'Puente Alto',
+      commune: 'Comuna de prueba',
       estado: 'NO',
     });
   });
@@ -97,9 +97,9 @@ describe('parseStationImport', () => {
       workbookFile([
         [
           '60000',
-          'Comercial Válida Limitada',
-          'Pedro Fontova 100',
-          'Huechuraba',
+          'Sociedad válida de prueba',
+          'Dirección de prueba 2',
+          'Comuna de prueba',
           '',
           '',
           '',
@@ -109,12 +109,12 @@ describe('parseStationImport', () => {
         ],
         [
           '60001',
-          'Comercial Soar Limitada',
-          'Pedro Fontova 6789',
-          'Huechuraba',
+          'Sociedad con RUT extenso de prueba',
+          'Dirección de prueba 1',
+          'Comuna de prueba',
           '',
           '',
-          '76.109.281-2,',
+          'RUT-PRUEBA-EXCESIVO',
           '',
           '',
           '',
