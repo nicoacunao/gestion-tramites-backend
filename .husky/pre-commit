@@ -1,1 +1,16 @@
 npx lint-staged
+
+# Regenera OpenAPI solo cuando se stagea código de la API o su generador.
+if git diff --cached --quiet -- src scripts/generate-openapi.ts; then
+  exit 0
+fi
+
+# Evita generar el contrato desde cambios de API que no estén incluidos en el commit.
+if ! git diff --quiet -- src scripts/generate-openapi.ts ||
+  [ -n "$(git ls-files --others --exclude-standard -- src scripts/generate-openapi.ts)" ]; then
+  echo "OpenAPI: stage o guarda temporalmente todos los cambios de src/ y scripts/generate-openapi.ts antes del commit."
+  exit 1
+fi
+
+npm run openapi:generate
+git add openapi/openapi.json

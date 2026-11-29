@@ -106,21 +106,28 @@ solo deben crearse en entornos de prueba.
 
 ## Comandos
 
-| Comando                       | Descripción                                   |
-| ----------------------------- | --------------------------------------------- |
-| `npm run dev`                 | Desarrollo local contra la base de prueba.    |
-| `npm run dev:test`            | Desarrollo local contra la base de prueba.    |
-| `npm run dev:production`      | Desarrollo local explícito contra producción. |
-| `npm run db:check:test`       | Verifica la conexión de prueba.               |
-| `npm run db:check:production` | Verifica la conexión de producción.           |
-| `npm run typecheck`           | TypeScript estricto.                          |
-| `npm run lint`                | ESLint.                                       |
-| `npm run boundaries`          | Límites y ciclos entre módulos.               |
-| `npm run format`              | Verificación Prettier.                        |
-| `npm test`                    | Pruebas dentro de `workerd`.                  |
-| `npm run build`               | Dry-run del despliegue.                       |
-| `npm run openapi:generate`    | Regenera `openapi/openapi.json`.              |
-| `npm run check`               | Ejecuta todas las comprobaciones anteriores.  |
+| Comando                       | Descripción                                    |
+| ----------------------------- | ---------------------------------------------- |
+| `npm run dev`                 | Desarrollo local contra la base de prueba.     |
+| `npm run dev:test`            | Desarrollo local contra la base de prueba.     |
+| `npm run dev:production`      | Desarrollo local explícito contra producción.  |
+| `npm run db:check:test`       | Verifica la conexión de prueba.                |
+| `npm run db:check:production` | Verifica la conexión de producción.            |
+| `npm run typecheck`           | TypeScript estricto.                           |
+| `npm run lint`                | ESLint.                                        |
+| `npm run boundaries`          | Límites y ciclos entre módulos.                |
+| `npm run format`              | Verificación Prettier.                         |
+| `npm test`                    | Pruebas dentro de `workerd`.                   |
+| `npm run build`               | Dry-run del despliegue.                        |
+| `npm run openapi:generate`    | Regenera `openapi/openapi.json`.               |
+| `npm run openapi:watch`       | Regenera OpenAPI al guardar cambios de la API. |
+| `npm run check`               | Ejecuta todas las comprobaciones anteriores.   |
+
+Al hacer commit de cambios en `src/` o en el generador OpenAPI, Husky regenera
+`openapi/openapi.json` y lo añade al commit. Para que el archivo corresponda
+exactamente al código que se va a guardar, el hook pide stagear todos los cambios
+de API antes de continuar. La CI vuelve a generar el contrato y verifica que no
+queden diferencias.
 
 ## Estructura de un módulo
 

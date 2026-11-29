@@ -22,6 +22,7 @@
     "migrate:passwords:test": "APP_ENV=test node --env-file=.env.test --import tsx scripts/migrate-passwords.ts",
     "migrate:passwords:production": "APP_ENV=production node --env-file=.env.production --import tsx scripts/migrate-passwords.ts",
     "openapi:generate": "tsx scripts/generate-openapi.ts && prettier --write openapi/openapi.json",
+    "openapi:watch": "tsx watch scripts/generate-openapi.ts",
     "check": "npm run typecheck && npm run lint && npm run boundaries && npm run format && npm test && npm run build",
     "prepare": "husky"
   },
