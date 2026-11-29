@@ -42,6 +42,15 @@ export function createTiposGestionRouter(
       path,
       tags: ['tipos-gestion'],
       operationId,
+      request: {
+        query: z.object({
+          level: z.coerce.number().int().positive().optional(),
+          required: z
+            .enum(['true', 'false'])
+            .transform((value) => value === 'true')
+            .optional(),
+        }),
+      },
       responses: {
         ...ApiInternalErrorResponse,
         ...ApiBadRequestResponse,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCatalogosRouter } from '../src/modules/catalogos/http/router';
 import type { CatalogRepository } from '../src/modules/catalogos/application/ports';
 import type { Station } from '../src/modules/catalogos/domain/catalog';
+import type { ManagementType } from '../src/modules/tipos-gestion/domain/model';
 import { AppError } from '../src/shared/errors/app-error';
 
 const station: Station = {
@@ -17,7 +18,10 @@ const station: Station = {
   estado: 'No',
 };
 
-function repository(initial: Station[] = [station]): CatalogRepository {
+function repository(
+  initial: Station[] = [station],
+  managementTypes: ManagementType[] = [],
+): CatalogRepository {
   const items = [...initial];
   return {
     listStations: async () => items,
@@ -28,7 +32,7 @@ function repository(initial: Station[] = [station]): CatalogRepository {
       else items.push(value);
     },
     listScopes: async () => [],
-    listManagementTypes: async () => [],
+    listManagementTypes: async () => managementTypes,
     listStages: async () => [],
   };
 }
@@ -50,6 +54,11 @@ function app(repo: CatalogRepository) {
 }
 
 const auth = { 'x-role': 'indagación' };
+const managementTypes: ManagementType[] = [
+  { id: '1', parentId: null, scopeId: null, name: 'Requerido N1', level: 1, required: true },
+  { id: '2', parentId: '1', scopeId: null, name: 'Opcional N3', level: 3, required: false },
+  { id: '3', parentId: null, scopeId: null, name: 'Opcional N1', level: 1, required: false },
+];
 
 describe('catálogos de estaciones', () => {
   it('lista estaciones con el envelope estándar', async () => {
@@ -95,5 +104,37 @@ describe('catálogos de estaciones', () => {
       body: JSON.stringify({ ...station, id: '60001', estado: 'Operativa' }),
     });
     expect(updated.status).toBe(200);
+  });
+});
+
+describe('filtros de tipos de gestión', () => {
+  it('filtra por nivel y requerido, combinando ambos parámetros', async () => {
+    const router = app(repository([station], managementTypes));
+    const response = await router.request('/management-types?level=1&required=true', {
+      headers: auth,
+    });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { mensaje: ManagementType[] };
+    expect(body.mensaje).toEqual([managementTypes[0]]);
+  });
+
+  it('devuelve el árbol completo sin filtros y acepta required=false', async () => {
+    const router = app(repository([station], managementTypes));
+    const complete = await router.request('/management-types', { headers: auth });
+    const optional = await router.request('/management-types?level=3&required=false', {
+      headers: auth,
+    });
+    const completeBody = (await complete.json()) as { mensaje: ManagementType[] };
+    const optionalBody = (await optional.json()) as { mensaje: ManagementType[] };
+    expect(completeBody.mensaje).toEqual(managementTypes);
+    expect(optionalBody.mensaje).toEqual([managementTypes[1]]);
+  });
+
+  it('rechaza filtros inválidos', async () => {
+    const response = await app(repository([station], managementTypes)).request(
+      '/management-types?level=abc&required=yes',
+      { headers: auth },
+    );
+    expect(response.status).toBe(400);
   });
 });
