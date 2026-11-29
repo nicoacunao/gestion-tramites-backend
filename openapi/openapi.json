@@ -1833,6 +1833,27 @@
       "get": {
         "tags": ["tipos-gestion"],
         "operationId": "catalogosListManagementTypes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": false,
+            "name": "level",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "required": false,
+            "name": "required",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Catálogo.",
@@ -3670,6 +3691,27 @@
       "get": {
         "tags": ["tipos-gestion"],
         "operationId": "tiposgestionList",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true
+            },
+            "required": false,
+            "name": "level",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"]
+            },
+            "required": false,
+            "name": "required",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Catálogo.",
