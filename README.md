@@ -290,3 +290,67 @@ El frontend revisado no las consume, pero pueden existir sondas externas.
 - [Integración Angular](./docs/frontend-integration.md)
 - [Microsoft Graph y Excel](./docs/microsoft-graph-excel.md)
 - [ADRs](./docs/adr/)
+
+## Inventario de endpoints
+
+Este inventario refleja las rutas montadas actualmente por `src/app.ts`. La
+documentación detallada de cada endpoint se irá agregando junto al router del
+módulo, en `src/modules/<modulo>/http/README.md`. Para probar una ruta, usa la
+base local `http://localhost:8787` (o la URL del ambiente correspondiente) y
+añade la ruta indicada. `{id}` es un parámetro de ruta; los filtros se envían
+como query params.
+
+| Módulo                     | Tipo      | Ruta                                                    | Implementación                                                         |
+| -------------------------- | --------- | ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| identidad                  | POST      | `/api/v1/identidad/login`                               | [`http/router.ts`](./src/modules/identidad/http/router.ts)             |
+| identidad                  | GET       | `/api/v1/identidad/profile`                             | [`http/router.ts`](./src/modules/identidad/http/router.ts)             |
+| identidad                  | PUT       | `/api/v1/identidad/profile`                             | [`http/router.ts`](./src/modules/identidad/http/router.ts)             |
+| identidad                  | GET       | `/api/v1/identidad/users`                               | [`http/router.ts`](./src/modules/identidad/http/router.ts)             |
+| identidad                  | GET       | `/api/v1/identidad/health`                              | [`health/router.ts`](./src/modules/identidad/health/router.ts)         |
+| estaciones                 | GET, POST | `/api/v1/estaciones/items`                              | [`http/router.ts`](./src/modules/estaciones/http/router.ts)            |
+| estaciones                 | GET, PUT  | `/api/v1/estaciones/items/{id}`                         | [`http/router.ts`](./src/modules/estaciones/http/router.ts)            |
+| ámbitos                    | GET       | `/api/v1/ambitos/items`                                 | [`http/router.ts`](./src/modules/ambitos/http/router.ts)               |
+| tipos de gestión           | GET       | `/api/v1/tipos-gestion/items`                           | [`http/router.ts`](./src/modules/tipos-gestion/http/router.ts)         |
+| etapas                     | GET       | `/api/v1/etapas/items`                                  | [`http/router.ts`](./src/modules/etapas/http/router.ts)                |
+| gestiones específicas      | GET       | `/api/v1/gestiones-especificas/items?managementId={id}` | [`http/router.ts`](./src/modules/gestiones-especificas/http/router.ts) |
+| gestiones                  | GET, POST | `/api/v1/gestiones/items`                               | [`http/router.ts`](./src/modules/gestiones/http/router.ts)             |
+| gestiones                  | GET, PUT  | `/api/v1/gestiones/items/{id}`                          | [`http/router.ts`](./src/modules/gestiones/http/router.ts)             |
+| gestiones                  | GET, POST | `/api/v1/gestiones/items/{id}/stages`                   | [`http/router.ts`](./src/modules/gestiones/http/router.ts)             |
+| gestiones                  | PUT       | `/api/v1/gestiones/stages/{id}`                         | [`http/router.ts`](./src/modules/gestiones/http/router.ts)             |
+| gestiones                  | GET, POST | `/api/v1/gestiones/items/{id}/backgrounds`              | [`http/router.ts`](./src/modules/gestiones/http/router.ts)             |
+| gestiones                  | PUT       | `/api/v1/gestiones/backgrounds/{id}`                    | [`http/router.ts`](./src/modules/gestiones/http/router.ts)             |
+| gestiones                  | GET       | `/api/v1/gestiones/health`                              | [`health/router.ts`](./src/modules/gestiones/health/router.ts)         |
+| bitácora                   | GET       | `/api/v1/bitacora/items?managementId={id}`              | [`http/router.ts`](./src/modules/bitacora/http/router.ts)              |
+| bitácora                   | POST      | `/api/v1/bitacora/items`                                | [`http/router.ts`](./src/modules/bitacora/http/router.ts)              |
+| bitácora                   | GET       | `/api/v1/bitacora/items/{id}`                           | [`http/router.ts`](./src/modules/bitacora/http/router.ts)              |
+| bitácora                   | GET       | `/api/v1/bitacora/health`                               | [`health/router.ts`](./src/modules/bitacora/health/router.ts)          |
+| archivos                   | GET       | `/api/v1/archivos/items`                                | [`http/router.ts`](./src/modules/archivos/http/router.ts)              |
+| archivos                   | POST      | `/api/v1/archivos/items`                                | [`http/router.ts`](./src/modules/archivos/http/router.ts)              |
+| archivos                   | GET       | `/api/v1/archivos/items/{id}`                           | [`http/router.ts`](./src/modules/archivos/http/router.ts)              |
+| archivos                   | GET       | `/api/v1/archivos/items/{id}/download`                  | [`http/router.ts`](./src/modules/archivos/http/router.ts)              |
+| archivos                   | GET       | `/api/v1/archivos/health`                               | [`health/router.ts`](./src/modules/archivos/health/router.ts)          |
+| consultas                  | GET       | `/api/v1/consultas/stations/summary`                    | [`http/router.ts`](./src/modules/consultas/http/router.ts)             |
+| consultas                  | GET       | `/api/v1/consultas/stations`                            | [`http/router.ts`](./src/modules/consultas/http/router.ts)             |
+| consultas                  | POST      | `/api/v1/consultas/stations/import`                     | [`http/router.ts`](./src/modules/consultas/http/router.ts)             |
+| consultas                  | GET       | `/api/v1/consultas/health`                              | [`health/router.ts`](./src/modules/consultas/health/router.ts)         |
+| catálogos (compatibilidad) | GET, POST | `/api/v1/catalogos/items`                               | [`http/router.ts`](./src/modules/catalogos/http/router.ts)             |
+| catálogos (compatibilidad) | GET, PUT  | `/api/v1/catalogos/items/{id}`                          | [`http/router.ts`](./src/modules/catalogos/http/router.ts)             |
+| catálogos (compatibilidad) | GET       | `/api/v1/catalogos/scopes`                              | [`http/router.ts`](./src/modules/catalogos/http/router.ts)             |
+| catálogos (compatibilidad) | GET       | `/api/v1/catalogos/management-types`                    | [`http/router.ts`](./src/modules/catalogos/http/router.ts)             |
+| catálogos (compatibilidad) | GET       | `/api/v1/catalogos/stages`                              | [`http/router.ts`](./src/modules/catalogos/http/router.ts)             |
+| catálogos (compatibilidad) | GET       | `/api/v1/catalogos/health`                              | [`health/router.ts`](./src/modules/catalogos/health/router.ts)         |
+| API                        | GET       | `/openapi.json`                                         | [`app.ts`](./src/app.ts)                                               |
+
+Las rutas bajo `/api/v1/catalogos` son alias de compatibilidad. Para nuevas
+integraciones, usa los módulos dedicados (`estaciones`, `ambitos`,
+`tipos-gestion` y `etapas`). El contrato generado en
+[`openapi/openapi.json`](./openapi/openapi.json) debe regenerarse cuando cambien
+las rutas; si no coincide con este inventario, prevalecen los routers fuente.
+
+### Esquema para documentar cada endpoint
+
+Al detallar una ruta, agregar la ficha en el `README.md` de su módulo, dentro de
+`src/modules/<modulo>/http/`. La ficha incluirá método y URL, propósito,
+autenticación/permisos, parámetros de ruta y query, cuerpo de entrada, ejemplo
+de llamada, respuestas esperadas y códigos de error. Así la prueba del backend
+queda documentada junto al código que implementa la ruta.
