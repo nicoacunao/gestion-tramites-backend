@@ -16,6 +16,7 @@ function fromRow(row: TabularRow): Management {
     lastReviewedOn: nullable(row, 'fecha_ultima_revision'),
     priority: text(row, 'prioridad') as Management['priority'],
     status: text(row, 'estado') as Management['status'],
+    requesterPersonId: nullable(row, 'id_solicitante_persona'),
     requesterName: text(row, 'nombre_solicitante'),
   };
 }
@@ -30,7 +31,8 @@ function toRow(input: ManagementInput): TabularRow {
     fecha_ultima_revision: input.lastReviewedOn,
     prioridad: input.priority,
     estado: input.status,
-    nombre_solicitante: input.requesterName,
+    id_solicitante_persona: input.requesterPersonId,
+    nombre_solicitante: input.requesterName ?? '',
   };
 }
 

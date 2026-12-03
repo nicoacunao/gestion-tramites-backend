@@ -16,10 +16,14 @@ const statuses: readonly ManagementStatus[] = [
 ];
 
 function assertInput(input: ManagementInput): void {
-  if (!/^[1-9]\d*$/.test(input.stationId) || !/^[1-9]\d*$/.test(input.responsibleUserId))
+  if (
+    !/^[1-9]\d*$/.test(input.stationId) ||
+    !/^[1-9]\d*$/.test(input.responsibleUserId) ||
+    !/^[1-9]\d*$/.test(input.requesterPersonId)
+  )
     throw new AppError(
       'INVALID_MANAGEMENT_REFERENCE',
-      'La estación y el responsable deben ser IDs numéricos.',
+      'La estación, el responsable y el solicitante deben ser IDs numéricos.',
       422,
     );
   if (!priorities.includes(input.priority))

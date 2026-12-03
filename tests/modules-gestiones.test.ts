@@ -14,6 +14,7 @@ const management: Management = {
   lastReviewedOn: '2026-07-08',
   priority: 'Alta',
   status: 'Ingresado',
+  requesterPersonId: '101',
   requesterName: 'Solicitante de prueba',
 };
 
@@ -101,6 +102,7 @@ describe('gestiones', () => {
         lastReviewedOn: null,
         priority: 'Media',
         status: 'Borrador',
+        requesterPersonId: '101',
         requesterName: 'Solicitante de prueba',
       }),
     });

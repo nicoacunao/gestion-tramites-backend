@@ -124,22 +124,36 @@ describe('PostgresManagementRepository', () => {
   });
 
   it('inserta la gestión sin código y retorna el id generado', async () => {
-    const query = vi.fn().mockResolvedValue({
-      rows: [
-        {
-          id: '10',
-          stationId: '60001',
-          responsibleUserId: '1',
-          createdAt: '2026-07-02T12:00:00Z',
-          openedOn: '2026-07-02',
-          estimatedCompletionOn: null,
-          lastReviewedOn: null,
-          priority: 'Alta',
-          status: 'Borrador',
-          requesterName: 'Solicitante de prueba',
-        },
-      ],
-    });
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id_persona: '101',
+            nombres: 'Solicitante',
+            primer_apellido: 'de prueba',
+            segundo_apellido: null,
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ rows: [{ id: '10' }] })
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: '10',
+            stationId: '60001',
+            responsibleUserId: '1',
+            createdAt: '2026-07-02T12:00:00Z',
+            openedOn: '2026-07-02',
+            estimatedCompletionOn: null,
+            lastReviewedOn: null,
+            priority: 'Alta',
+            status: 'Borrador',
+            requesterPersonId: '101',
+            requesterName: 'Solicitante de prueba',
+          },
+        ],
+      });
     const repository = new PostgresManagementRepository({ query } as never);
     const result = await repository.save({
       stationId: '60001',
@@ -149,15 +163,29 @@ describe('PostgresManagementRepository', () => {
       lastReviewedOn: null,
       priority: 'Alta',
       status: 'Borrador',
+      requesterPersonId: '101',
       requesterName: 'Solicitante de prueba',
     });
     expect(result.id).toBe('10');
-    expect(query.mock.calls[0]?.[0]).toContain('INSERT INTO gestion');
-    expect(query.mock.calls[0]?.[0]).not.toContain('codigo');
+    expect(query.mock.calls[1]?.[0]).toContain('INSERT INTO gestion');
+    expect(query.mock.calls[1]?.[0]).toContain('id_solicitante_persona');
+    expect(query.mock.calls[1]?.[0]).not.toContain('codigo');
   });
 
   it('traduce un UPDATE sin filas afectadas a recurso no encontrado', async () => {
-    const query = vi.fn().mockResolvedValue({ rows: [] });
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id_persona: '101',
+            nombres: 'Solicitante',
+            primer_apellido: 'de prueba',
+            segundo_apellido: null,
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ rows: [] });
     const repository = new PostgresManagementRepository({ query } as never);
 
     await expect(
@@ -170,6 +198,7 @@ describe('PostgresManagementRepository', () => {
         lastReviewedOn: null,
         priority: 'Alta',
         status: 'Borrador',
+        requesterPersonId: '101',
         requesterName: 'Solicitante de prueba',
       }),
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND', status: 404 });

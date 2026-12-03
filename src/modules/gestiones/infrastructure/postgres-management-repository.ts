@@ -47,7 +47,10 @@ const projection = `g.id_gestion::text AS id, g.id_estacion::text AS "stationId"
   g.id_usuario_responsable::text AS "responsibleUserId", g.fecha_creacion::text AS "createdAt",
   g.fecha_apertura::text AS "openedOn", g.fecha_estimada_termino::text AS "estimatedCompletionOn",
   g.fecha_ultima_revision::text AS "lastReviewedOn", g.prioridad AS priority, g.estado AS status,
-  g.nombre_solicitante AS "requesterName", e.razon_social AS "stationName", e.razon_social AS "legalName",
+  g.id_solicitante_persona::text AS "requesterPersonId",
+  COALESCE(NULLIF(concat_ws(' ', solicitante.nombres, solicitante.primer_apellido, solicitante.segundo_apellido), ''),
+           g.nombre_solicitante) AS "requesterName",
+  e.razon_social AS "stationName", e.razon_social AS "legalName",
   e.comuna, e.direccion AS address, e.rut_sociedad AS "legalRut",
   e.nombre_representante_legal AS "legalRepresentative", e.rut_representante_legal AS "legalRepresentativeRut",
   concat_ws(' ', u.nombres, u.primer_apellido, u.segundo_apellido) AS "responsibleName",
@@ -82,7 +85,9 @@ export class PostgresManagementRepository implements ManagementRepository {
     const result = await this.database.query<Management>(
       `${managementCtes} SELECT ${projection} FROM numbered_gestiones g
        JOIN estacion e ON e.id_estacion = g.id_estacion
-       JOIN usuario u ON u.id_usuario = g.id_usuario_responsable${where}
+       JOIN usuario u ON u.id_usuario = g.id_usuario_responsable
+       LEFT JOIN persona solicitante ON solicitante.id_persona = g.id_solicitante_persona
+       ${where}
        ORDER BY g.fecha_apertura, g.id_gestion`,
       responsibleUserId === undefined ? [] : [responsibleUserId],
     );
@@ -94,6 +99,7 @@ export class PostgresManagementRepository implements ManagementRepository {
       `${managementCtes} SELECT ${projection} FROM numbered_gestiones g
        JOIN estacion e ON e.id_estacion = g.id_estacion
        JOIN usuario u ON u.id_usuario = g.id_usuario_responsable
+       LEFT JOIN persona solicitante ON solicitante.id_persona = g.id_solicitante_persona
        WHERE g.id_gestion = $1::bigint AND g.flag_eliminado = FALSE`,
       [id],
     );
@@ -101,31 +107,54 @@ export class PostgresManagementRepository implements ManagementRepository {
   }
 
   async save(input: ManagementInput): Promise<Management> {
+    const personResult = await this.database.query<{
+      id_persona: string;
+      nombres: string;
+      primer_apellido: string | null;
+      segundo_apellido: string | null;
+    }>(
+      `SELECT id_persona::text, nombres, primer_apellido, segundo_apellido
+       FROM persona
+       WHERE id_persona = $1::bigint AND rol = 'JEFE ZONA'`,
+      [input.requesterPersonId],
+    );
+    const requester = personResult.rows[0];
+    if (!requester)
+      throw new AppError(
+        'INVALID_REQUESTER',
+        'El solicitante debe existir y tener el rol JEFE ZONA.',
+        422,
+      );
+    const requesterName = [requester.nombres, requester.primer_apellido, requester.segundo_apellido]
+      .filter(Boolean)
+      .join(' ');
     const values = [
       input.stationId,
       input.responsibleUserId,
+      input.requesterPersonId,
       input.openedOn,
       input.estimatedCompletionOn,
       input.lastReviewedOn,
       input.priority,
       input.status,
-      input.requesterName,
+      requesterName,
     ];
     const result = input.id
       ? await this.database.query<Management>(
           `UPDATE gestion SET id_estacion = $2::bigint, id_usuario_responsable = $3::bigint,
-             fecha_apertura = $4::date, fecha_estimada_termino = $5::date,
-             fecha_ultima_revision = $6::date, prioridad = $7, estado = $8,
-             nombre_solicitante = $9
+             id_solicitante_persona = $4::bigint, fecha_apertura = $5::date,
+             fecha_estimada_termino = $6::date, fecha_ultima_revision = $7::date,
+             prioridad = $8, estado = $9, nombre_solicitante = $10
            WHERE id_gestion = $1::bigint
-           RETURNING ${projection}`,
+           RETURNING id_gestion::text AS id`,
           [input.id, ...values],
         )
       : await this.database.query<Management>(
-          `INSERT INTO gestion (id_estacion, id_usuario_responsable, fecha_apertura,
-             fecha_estimada_termino, fecha_ultima_revision, prioridad, estado, nombre_solicitante)
-           VALUES ($1::bigint, $2::bigint, $3::date, $4::date, $5::date, $6, $7, $8)
-           RETURNING ${projection}`,
+          `INSERT INTO gestion (id_estacion, id_usuario_responsable, id_solicitante_persona,
+             fecha_apertura, fecha_estimada_termino, fecha_ultima_revision, prioridad, estado,
+             nombre_solicitante)
+           VALUES ($1::bigint, $2::bigint, $3::bigint, $4::date, $5::date, $6::date, $7, $8, $9)
+           RETURNING id_gestion::text AS id`,
           values,
         );
     if (!result.rows[0]) {
@@ -133,7 +162,10 @@ export class PostgresManagementRepository implements ManagementRepository {
         throw new AppError('RESOURCE_NOT_FOUND', 'La gestión solicitada no existe.', 404);
       throw new AppError('MANAGEMENT_SAVE_FAILED', 'La gestión no pudo ser guardada.', 500);
     }
-    return result.rows[0];
+    const saved = await this.findById(result.rows[0].id);
+    if (!saved)
+      throw new AppError('MANAGEMENT_SAVE_FAILED', 'La gestión no pudo ser recuperada.', 500);
+    return saved;
   }
 
   async listSpecifics(managementId: string): Promise<readonly ManagementSpecific[]> {

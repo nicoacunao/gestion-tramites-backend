@@ -44,6 +44,7 @@ const ManagementSchema = z
       'Terminado aprobado',
       'Terminado desfavorable',
     ]),
+    requesterPersonId: z.string().nullable(),
     requesterName: z.string(),
     stationName: z.string().nullable().optional(),
     legalName: z.string().nullable().optional(),
@@ -93,7 +94,11 @@ const ManagementWriteSchema = z
       'Terminado aprobado',
       'Terminado desfavorable',
     ]),
-    requesterName: z.string().trim().min(1).max(150),
+    requesterPersonId: z
+      .string()
+      .trim()
+      .regex(/^[1-9]\d*$/),
+    requesterName: z.string().trim().max(150).optional(),
   })
   .openapi('ManagementWrite');
 const StageSchema = z

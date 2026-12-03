@@ -561,6 +561,10 @@
               "Terminado desfavorable"
             ]
           },
+          "requesterPersonId": {
+            "type": "string",
+            "nullable": true
+          },
           "requesterName": {
             "type": "string"
           },
@@ -669,6 +673,7 @@
           "lastReviewedOn",
           "priority",
           "status",
+          "requesterPersonId",
           "requesterName"
         ]
       },
@@ -715,9 +720,12 @@
               "Terminado desfavorable"
             ]
           },
+          "requesterPersonId": {
+            "type": "string",
+            "pattern": "^[1-9]\\d*$"
+          },
           "requesterName": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 150
           }
         },
@@ -729,7 +737,7 @@
           "lastReviewedOn",
           "priority",
           "status",
-          "requesterName"
+          "requesterPersonId"
         ]
       },
       "ManagementStage": {

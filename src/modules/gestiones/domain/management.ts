@@ -21,6 +21,7 @@ export interface Management {
   lastReviewedOn: string | null;
   priority: ManagementPriority;
   status: ManagementStatus;
+  requesterPersonId: string | null;
   requesterName: string;
   scopeCode?: string | null;
   level?: ManagementLevel | null;
@@ -108,4 +109,8 @@ export interface ManagementStageUpdateInput {
   notes: string | null;
 }
 
-export type ManagementInput = Omit<Management, 'id'> & { id?: string };
+export type ManagementInput = Omit<Management, 'id' | 'requesterName' | 'requesterPersonId'> & {
+  id?: string;
+  requesterPersonId: string;
+  requesterName?: string;
+};
