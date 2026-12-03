@@ -32,8 +32,8 @@ export class StationController {
     await this.authorize(request);
     return this.service.create({
       ...input,
-      zoneManager: input.zoneManager ?? null,
-      commercialManager: input.commercialManager ?? null,
+      zoneManager: null,
+      commercialManager: null,
       companyRut: input.companyRut ?? null,
       legalRepresentative: input.legalRepresentative ?? null,
       legalRepresentativeRut: input.legalRepresentativeRut ?? null,
@@ -44,8 +44,8 @@ export class StationController {
     return this.service.update({
       ...input,
       id,
-      zoneManager: input.zoneManager ?? null,
-      commercialManager: input.commercialManager ?? null,
+      zoneManager: null,
+      commercialManager: null,
       companyRut: input.companyRut ?? null,
       legalRepresentative: input.legalRepresentative ?? null,
       legalRepresentativeRut: input.legalRepresentativeRut ?? null,

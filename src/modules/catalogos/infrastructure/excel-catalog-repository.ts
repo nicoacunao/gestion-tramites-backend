@@ -19,6 +19,8 @@ function stationFromRow(row: TabularRow): Station {
     address: text(row, 'direccion'),
     commune: text(row, 'comuna'),
     legalName: text(row, 'razon_social'),
+    zoneManagerId: null,
+    commercialManagerId: null,
     zoneManager: text(row, 'jefe_zona'),
     commercialManager: text(row, 'jefe_comercial'),
     companyRut: text(row, 'rut_sociedad'),

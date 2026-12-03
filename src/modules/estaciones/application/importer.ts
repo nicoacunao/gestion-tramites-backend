@@ -121,6 +121,8 @@ export async function parseStationImport(file: File): Promise<StationImportParse
       legalName,
       address,
       commune,
+      zoneManagerId: null,
+      commercialManagerId: null,
       zoneManager: zoneManager || null,
       commercialManager: commercialManager || null,
       companyRut: companyRut || null,

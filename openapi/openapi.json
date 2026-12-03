@@ -252,15 +252,25 @@
             "minLength": 1,
             "maxLength": 150
           },
+          "zoneManagerId": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9]\\d*$"
+          },
+          "commercialManagerId": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9]\\d*$"
+          },
           "zoneManager": {
             "type": "string",
             "nullable": true,
-            "maxLength": 150
+            "maxLength": 251
           },
           "commercialManager": {
             "type": "string",
             "nullable": true,
-            "maxLength": 150
+            "maxLength": 251
           },
           "companyRut": {
             "type": "string",
@@ -283,7 +293,17 @@
             "maxLength": 30
           }
         },
-        "required": ["id", "address", "commune", "legalName", "estado"]
+        "required": [
+          "id",
+          "address",
+          "commune",
+          "legalName",
+          "zoneManagerId",
+          "commercialManagerId",
+          "zoneManager",
+          "commercialManager",
+          "estado"
+        ]
       },
       "StationResponse": {
         "type": "object",
@@ -324,15 +344,15 @@
             "minLength": 1,
             "maxLength": 150
           },
-          "zoneManager": {
+          "zoneManagerId": {
             "type": "string",
             "nullable": true,
-            "maxLength": 150
+            "pattern": "^[1-9]\\d*$"
           },
-          "commercialManager": {
+          "commercialManagerId": {
             "type": "string",
             "nullable": true,
-            "maxLength": 150
+            "pattern": "^[1-9]\\d*$"
           },
           "companyRut": {
             "type": "string",
@@ -355,7 +375,15 @@
             "maxLength": 30
           }
         },
-        "required": ["id", "address", "commune", "legalName", "estado"]
+        "required": [
+          "id",
+          "address",
+          "commune",
+          "legalName",
+          "zoneManagerId",
+          "commercialManagerId",
+          "estado"
+        ]
       },
       "StationUpdate": {
         "type": "object",
@@ -380,15 +408,15 @@
             "minLength": 1,
             "maxLength": 150
           },
-          "zoneManager": {
+          "zoneManagerId": {
             "type": "string",
             "nullable": true,
-            "maxLength": 150
+            "pattern": "^[1-9]\\d*$"
           },
-          "commercialManager": {
+          "commercialManagerId": {
             "type": "string",
             "nullable": true,
-            "maxLength": 150
+            "pattern": "^[1-9]\\d*$"
           },
           "companyRut": {
             "type": "string",
@@ -411,7 +439,15 @@
             "maxLength": 30
           }
         },
-        "required": ["id", "address", "commune", "legalName", "estado"]
+        "required": [
+          "id",
+          "address",
+          "commune",
+          "legalName",
+          "zoneManagerId",
+          "commercialManagerId",
+          "estado"
+        ]
       },
       "ManagementScope": {
         "type": "object",
@@ -4861,6 +4897,14 @@
                           "comuna": {
                             "type": "string"
                           },
+                          "zoneManagerId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "commercialManagerId": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "zoneManager": {
                             "type": "string",
                             "nullable": true
@@ -4890,6 +4934,8 @@
                           "legalName",
                           "address",
                           "comuna",
+                          "zoneManagerId",
+                          "commercialManagerId",
                           "zoneManager",
                           "commercialManager",
                           "companyRut",
@@ -5030,6 +5076,14 @@
                           "comuna": {
                             "type": "string"
                           },
+                          "zoneManagerId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "commercialManagerId": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "zoneManager": {
                             "type": "string",
                             "nullable": true
@@ -5059,6 +5113,8 @@
                           "legalName",
                           "address",
                           "comuna",
+                          "zoneManagerId",
+                          "commercialManagerId",
                           "zoneManager",
                           "commercialManager",
                           "companyRut",

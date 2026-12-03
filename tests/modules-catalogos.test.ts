@@ -10,6 +10,8 @@ const station: Station = {
   address: 'Dirección de prueba',
   commune: 'Comuna de prueba',
   legalName: 'Sociedad ficticia de prueba',
+  zoneManagerId: null,
+  commercialManagerId: null,
   zoneManager: 'Jefatura de prueba',
   commercialManager: 'Área de prueba',
   companyRut: 'RUT-TEST-01',

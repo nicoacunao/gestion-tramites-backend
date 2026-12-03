@@ -3,6 +3,8 @@ export interface Station {
   address: string;
   commune: string;
   legalName: string;
+  zoneManagerId: string | null;
+  commercialManagerId: string | null;
   zoneManager: string | null;
   commercialManager: string | null;
   companyRut: string | null;

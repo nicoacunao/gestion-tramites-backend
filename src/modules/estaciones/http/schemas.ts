@@ -7,8 +7,18 @@ export const StationSchema = z
     address: z.string().trim().min(1).max(250),
     commune: z.string().trim().min(1).max(100),
     legalName: z.string().trim().min(1).max(150),
-    zoneManager: z.string().trim().max(150).nullable().optional(),
-    commercialManager: z.string().trim().max(150).nullable().optional(),
+    zoneManagerId: z
+      .string()
+      .trim()
+      .regex(/^[1-9]\d*$/)
+      .nullable(),
+    commercialManagerId: z
+      .string()
+      .trim()
+      .regex(/^[1-9]\d*$/)
+      .nullable(),
+    zoneManager: z.string().trim().max(251).nullable(),
+    commercialManager: z.string().trim().max(251).nullable(),
     companyRut: z.string().trim().max(12).nullable().optional(),
     legalRepresentative: z.string().trim().max(150).nullable().optional(),
     legalRepresentativeRut: z.string().trim().max(12).nullable().optional(),
@@ -16,7 +26,10 @@ export const StationSchema = z
   })
   .openapi('Station');
 
-export const StationWriteSchema = StationSchema.openapi('StationWrite');
+export const StationWriteSchema = StationSchema.omit({
+  zoneManager: true,
+  commercialManager: true,
+}).openapi('StationWrite');
 export const StationUpdateSchema = StationWriteSchema.openapi('StationUpdate');
 
 export const StationResponseSchema = z

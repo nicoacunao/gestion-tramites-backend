@@ -11,8 +11,14 @@ const stationRow = {
   direccion: 'Dirección',
   comuna: 'Comuna',
   razon_social: 'Sociedad',
-  jefe_zona: null,
-  jefe_comercial: null,
+  jefe_zona_id: null,
+  jefe_comercial_id: null,
+  jefe_zona_nombres: null,
+  jefe_zona_primer_apellido: null,
+  jefe_zona_segundo_apellido: null,
+  jefe_comercial_nombres: null,
+  jefe_comercial_primer_apellido: null,
+  jefe_comercial_segundo_apellido: null,
   rut_sociedad: null,
   nombre_representante_legal: null,
   rut_representante_legal: null,
@@ -28,7 +34,7 @@ describe('repositorios PostgreSQL de catálogos', () => {
     const db = database();
     const id = "60001' OR 1=1 --";
     const item = await new PostgresStationRepository(db.executor).findStationById(id);
-    expect(db.query.mock.calls[0]?.[0]).toContain('WHERE id_estacion = $1');
+    expect(db.query.mock.calls[0]?.[0]).toContain('WHERE e.id_estacion = $1');
     expect(db.query.mock.calls[0]?.[0]).not.toContain(id);
     expect(db.query.mock.calls[0]?.[1]).toEqual([id]);
     expect(item).toMatchObject({

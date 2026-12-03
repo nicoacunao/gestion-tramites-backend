@@ -9,8 +9,14 @@ interface StationRow {
   direccion: string;
   comuna: string;
   razon_social: string;
-  jefe_zona: string | null;
-  jefe_comercial: string | null;
+  jefe_zona_id: string | null;
+  jefe_comercial_id: string | null;
+  jefe_zona_nombres: string | null;
+  jefe_zona_primer_apellido: string | null;
+  jefe_zona_segundo_apellido: string | null;
+  jefe_comercial_nombres: string | null;
+  jefe_comercial_primer_apellido: string | null;
+  jefe_comercial_segundo_apellido: string | null;
   rut_sociedad: string | null;
   nombre_representante_legal: string | null;
   rut_representante_legal: string | null;
@@ -18,13 +24,31 @@ interface StationRow {
 }
 
 function fromRow(row: StationRow): Station {
+  const personName = (names: string | null, first: string | null, second: string | null) =>
+    [names, first, second].filter(Boolean).join(' ') || null;
   return {
     id: row.id_estacion,
     address: row.direccion,
     commune: row.comuna,
     legalName: row.razon_social,
-    zoneManager: row.jefe_zona,
-    commercialManager: row.jefe_comercial,
+    zoneManagerId: row.jefe_zona_id,
+    commercialManagerId: row.jefe_comercial_id,
+    zoneManager:
+      row.jefe_zona_id === null
+        ? null
+        : personName(
+            row.jefe_zona_nombres,
+            row.jefe_zona_primer_apellido,
+            row.jefe_zona_segundo_apellido,
+          ),
+    commercialManager:
+      row.jefe_comercial_id === null
+        ? null
+        : personName(
+            row.jefe_comercial_nombres,
+            row.jefe_comercial_primer_apellido,
+            row.jefe_comercial_segundo_apellido,
+          ),
     companyRut: row.rut_sociedad,
     legalRepresentative: row.nombre_representante_legal,
     legalRepresentativeRut: row.rut_representante_legal,
@@ -33,15 +57,23 @@ function fromRow(row: StationRow): Station {
 }
 
 const STATION_COLUMNS = `
-  id_estacion, direccion, comuna, razon_social, jefe_zona, jefe_comercial,
-  rut_sociedad, nombre_representante_legal, rut_representante_legal, estado`;
+  e.id_estacion, e.direccion, e.comuna, e.razon_social,
+  e.jefe_zona_id::text, e.jefe_comercial_id::text,
+  jz.nombres AS jefe_zona_nombres, jz.primer_apellido AS jefe_zona_primer_apellido,
+  jz.segundo_apellido AS jefe_zona_segundo_apellido,
+  jc.nombres AS jefe_comercial_nombres, jc.primer_apellido AS jefe_comercial_primer_apellido,
+  jc.segundo_apellido AS jefe_comercial_segundo_apellido,
+  e.rut_sociedad, e.nombre_representante_legal, e.rut_representante_legal, e.estado`;
+const STATION_JOINS = `
+  LEFT JOIN persona jz ON jz.id_persona = e.jefe_zona_id
+  LEFT JOIN persona jc ON jc.id_persona = e.jefe_comercial_id`;
 
 export class PostgresStationRepository implements StationRepository {
   constructor(private readonly database: SqlExecutor) {}
 
   async listStations(): Promise<readonly Station[]> {
     const result = await this.database.query<StationRow>(
-      `SELECT ${STATION_COLUMNS} FROM estacion ORDER BY id_estacion`,
+      `SELECT ${STATION_COLUMNS} FROM estacion e ${STATION_JOINS} ORDER BY e.id_estacion`,
       [],
     );
     return result.rows.map(fromRow);
@@ -53,7 +85,7 @@ export class PostgresStationRepository implements StationRepository {
       this.database.query<{ total: string }>('SELECT COUNT(*)::text AS total FROM estacion', []),
       this.database.query<StationRow>(
         `SELECT ${STATION_COLUMNS}
-         FROM estacion ORDER BY id_estacion LIMIT $1 OFFSET $2`,
+         FROM estacion e ${STATION_JOINS} ORDER BY e.id_estacion LIMIT $1 OFFSET $2`,
         [pageSize, offset],
       ),
     ]);
@@ -69,36 +101,54 @@ export class PostgresStationRepository implements StationRepository {
 
   async findStationById(id: string): Promise<Station | null> {
     const result = await this.database.query<StationRow>(
-      `SELECT ${STATION_COLUMNS} FROM estacion WHERE id_estacion = $1`,
+      `SELECT ${STATION_COLUMNS} FROM estacion e ${STATION_JOINS} WHERE e.id_estacion = $1`,
       [id],
     );
     return result.rows[0] ? fromRow(result.rows[0]) : null;
   }
 
   async saveStation(station: Station): Promise<Station> {
+    const invalidRole = await this.database.query<{ invalid: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1
+         FROM (VALUES ($1::bigint, 'JEFE ZONA'), ($2::bigint, 'JEFE COMERCIAL')) AS requested(id_persona, rol)
+         LEFT JOIN persona p ON p.id_persona = requested.id_persona
+         WHERE requested.id_persona IS NOT NULL AND (p.id_persona IS NULL OR p.rol <> requested.rol)
+       ) AS invalid`,
+      [station.zoneManagerId, station.commercialManagerId],
+    );
+    if (invalidRole.rows[0]?.invalid)
+      throw new AppError(
+        'INVALID_PERSON_ROLE',
+        'El ID de persona no corresponde al rol de jefatura de la estación.',
+        422,
+      );
     const result = await this.database.query<StationRow>(
-      `INSERT INTO estacion (
-         id_estacion, direccion, comuna, razon_social, jefe_zona, jefe_comercial,
+      `WITH saved AS (
+       INSERT INTO estacion (
+         id_estacion, direccion, comuna, razon_social, jefe_zona_id, jefe_comercial_id,
          rut_sociedad, nombre_representante_legal, rut_representante_legal, estado
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       ) VALUES ($1, $2, $3, $4, $5::bigint, $6::bigint, $7, $8, $9, $10)
        ON CONFLICT (id_estacion) DO UPDATE SET
          direccion = EXCLUDED.direccion,
          comuna = EXCLUDED.comuna,
          razon_social = EXCLUDED.razon_social,
-         jefe_zona = EXCLUDED.jefe_zona,
-         jefe_comercial = EXCLUDED.jefe_comercial,
+         jefe_zona_id = EXCLUDED.jefe_zona_id,
+         jefe_comercial_id = EXCLUDED.jefe_comercial_id,
          rut_sociedad = EXCLUDED.rut_sociedad,
          nombre_representante_legal = EXCLUDED.nombre_representante_legal,
          rut_representante_legal = EXCLUDED.rut_representante_legal,
          estado = EXCLUDED.estado
-       RETURNING ${STATION_COLUMNS}`,
+       RETURNING *)
+       SELECT ${STATION_COLUMNS}
+       FROM saved e ${STATION_JOINS}`,
       [
         station.id,
         station.address,
         station.commune,
         station.legalName,
-        station.zoneManager,
-        station.commercialManager,
+        station.zoneManagerId,
+        station.commercialManagerId,
         station.companyRut,
         station.legalRepresentative,
         station.legalRepresentativeRut,

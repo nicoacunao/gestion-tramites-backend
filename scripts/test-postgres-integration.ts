@@ -90,6 +90,8 @@ async function verifyStations(database: Pool) {
     address: injection,
     commune: 'Santiago',
     legalName: 'Empresa de prueba',
+    zoneManagerId: null,
+    commercialManagerId: null,
     zoneManager: null,
     commercialManager: null,
     companyRut: null,
