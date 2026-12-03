@@ -23,6 +23,106 @@ interface StationRow {
   estado: string;
 }
 
+interface PersonRow {
+  id_persona: string;
+  nombres: string;
+  primer_apellido: string | null;
+  segundo_apellido: string | null;
+  rol: string;
+}
+
+function normalizePersonName(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLocaleLowerCase('es');
+}
+
+function fullPersonName(person: PersonRow): string {
+  return [person.nombres, person.primer_apellido, person.segundo_apellido]
+    .filter(Boolean)
+    .join(' ');
+}
+
+async function resolveImportedManager(
+  client: PoolClient,
+  availablePeople: PersonRow[],
+  name: string | null,
+  role: 'JEFE ZONA' | 'JEFE COMERCIAL',
+  stationId: string,
+): Promise<string | null> {
+  const normalizedName = normalizePersonName(name ?? '');
+  if (!normalizedName || normalizedName === '.') return null;
+
+  const rolePeople = availablePeople.filter((person) => person.rol === role);
+  const exactMatches = rolePeople.filter(
+    (person) => normalizePersonName(fullPersonName(person)) === normalizedName,
+  );
+  if (exactMatches.length === 1) return exactMatches[0]!.id_persona;
+  if (exactMatches.length > 1)
+    throw new AppError(
+      'AMBIGUOUS_IMPORT_PERSON',
+      `El nombre "${name}" coincide con más de una persona (${role}).`,
+      422,
+      {
+        stationId,
+        role,
+        name,
+      },
+    );
+
+  const displayTokens = (name ?? '').trim().replace(/\s+/g, ' ').split(' ');
+  const tokens = normalizedName.split(' ');
+  const firstAndLastMatches =
+    tokens.length >= 2
+      ? rolePeople.filter(
+          (person) =>
+            normalizePersonName(person.nombres) === tokens[0] &&
+            normalizePersonName(person.primer_apellido ?? '') === tokens[1],
+        )
+      : [];
+  if (firstAndLastMatches.length === 1) return firstAndLastMatches[0]!.id_persona;
+  if (firstAndLastMatches.length > 1)
+    throw new AppError(
+      'AMBIGUOUS_IMPORT_PERSON',
+      `El nombre "${name}" coincide con varias personas (${role}); no es posible distinguirlas por nombre y primer apellido.`,
+      422,
+      { stationId, role, name },
+    );
+
+  if (tokens.length < 2)
+    throw new AppError(
+      'INVALID_IMPORT_PERSON',
+      `El valor "${name}" para ${role} debe incluir al menos un nombre y un apellido.`,
+      422,
+      { stationId, role, name },
+    );
+
+  const inserted = await client.query<{ id_persona: string }>(
+    `INSERT INTO persona (nombres, primer_apellido, segundo_apellido, rol)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id_persona::text`,
+    [displayTokens[0], displayTokens[1], displayTokens.slice(2).join(' ') || null, role],
+  );
+  const id = inserted.rows[0]?.id_persona;
+  if (!id)
+    throw new AppError(
+      'PERSON_SAVE_FAILED',
+      'No se pudo registrar una persona detectada en la importación.',
+      500,
+    );
+  availablePeople.push({
+    id_persona: id,
+    nombres: displayTokens[0]!,
+    primer_apellido: displayTokens[1]!,
+    segundo_apellido: displayTokens.slice(2).join(' ') || null,
+    rol: role,
+  });
+  return id;
+}
+
 function fromRow(row: StationRow): Station {
   const personName = (names: string | null, first: string | null, second: string | null) =>
     [names, first, second].filter(Boolean).join(' ') || null;
@@ -162,37 +262,57 @@ export class PostgresStationRepository implements StationRepository {
 
   async importStations(stations: readonly Station[]): Promise<StationImportSummary> {
     return this.inTransaction(async (client) => {
+      const peopleResult = await client.query<PersonRow>(
+        `SELECT id_persona::text, nombres, primer_apellido, segundo_apellido, rol
+         FROM persona`,
+        [],
+      );
+      const availablePeople = [...peopleResult.rows];
       let created = 0;
       let updated = 0;
       for (const station of stations) {
+        const zoneManagerId = await resolveImportedManager(
+          client,
+          availablePeople,
+          station.zoneManager,
+          'JEFE ZONA',
+          station.id,
+        );
+        const commercialManagerId = await resolveImportedManager(
+          client,
+          availablePeople,
+          station.commercialManager,
+          'JEFE COMERCIAL',
+          station.id,
+        );
         const existing = await client.query<{ exists: boolean }>(
           'SELECT EXISTS (SELECT 1 FROM estacion WHERE id_estacion = $1) AS exists',
           [station.id],
         );
         const wasExisting = existing.rows[0]?.exists === true;
-        const result = await client.query<StationRow>(
+        const result = await client.query<{ id_estacion: string }>(
           `INSERT INTO estacion (
-             id_estacion, direccion, comuna, razon_social, jefe_zona, jefe_comercial,
+             id_estacion, direccion, comuna, razon_social, jefe_zona_id, jefe_comercial_id,
              rut_sociedad, nombre_representante_legal, rut_representante_legal, estado
-           ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+           ) VALUES ($1, $2, $3, $4, $5::bigint, $6::bigint, $7, $8, $9, $10)
            ON CONFLICT (id_estacion) DO UPDATE SET
              direccion = EXCLUDED.direccion,
              comuna = EXCLUDED.comuna,
              razon_social = EXCLUDED.razon_social,
-             jefe_zona = EXCLUDED.jefe_zona,
-             jefe_comercial = EXCLUDED.jefe_comercial,
+             jefe_zona_id = EXCLUDED.jefe_zona_id,
+             jefe_comercial_id = EXCLUDED.jefe_comercial_id,
              rut_sociedad = EXCLUDED.rut_sociedad,
              nombre_representante_legal = EXCLUDED.nombre_representante_legal,
              rut_representante_legal = EXCLUDED.rut_representante_legal,
              estado = EXCLUDED.estado
-           RETURNING ${STATION_COLUMNS}`,
+           RETURNING id_estacion::text`,
           [
             station.id,
             station.address,
             station.commune,
             station.legalName,
-            station.zoneManager,
-            station.commercialManager,
+            zoneManagerId,
+            commercialManagerId,
             station.companyRut,
             station.legalRepresentative,
             station.legalRepresentativeRut,
@@ -205,7 +325,9 @@ export class PostgresStationRepository implements StationRepository {
           throw new AppError('STATION_SAVE_FAILED', 'La estación no fue persistida.', 500);
       }
       const listed = await client.query<StationRow>(
-        `SELECT ${STATION_COLUMNS} FROM estacion ORDER BY id_estacion`,
+        `SELECT ${STATION_COLUMNS}
+         FROM estacion e ${STATION_JOINS}
+         ORDER BY e.id_estacion`,
         [],
       );
       return { created, updated, rejected: 0, stations: listed.rows.map(fromRow) };
